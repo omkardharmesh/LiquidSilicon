@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,19 +23,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.omkardharmesh.liquidsilicon.GlassText
@@ -47,78 +41,62 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal data class Show(
+internal data class Artwork(
     val seed: Int,
     val title: String,
-    val genre: String,
-    val episodes: Int,
-    val line: String,
+    val tag: String,
+    val caption: String,
     val colors: List<Color>
 )
 
-internal val Shows = listOf(
-    Show(0, "The Glass Heir", "Romance", 80, "You were never supposed to find out.", listOf(Color(0xFF5E5CE6), Color(0xFFFF375F))),
-    Show(1, "Midnight Vows", "Thriller", 64, "Sign it, or lose everything.", listOf(Color(0xFF1C1C3A), Color(0xFF0A84FF))),
-    Show(2, "Crimson Promise", "Revenge", 72, "I came back for what's mine.", listOf(Color(0xFFFF453A), Color(0xFF3A0A1A))),
-    Show(3, "Second Chance CEO", "Romance", 90, "Five years. Not one call.", listOf(Color(0xFFFF9F0A), Color(0xFFFF375F))),
-    Show(4, "Royal Deception", "Fantasy", 60, "The crown was never yours.", listOf(Color(0xFFBF5AF2), Color(0xFF1C1C3A))),
-    Show(5, "Love in Monsoon", "Romance", 48, "Stay until the rain stops.", listOf(Color(0xFF30D158), Color(0xFF0A84FF))),
-    Show(6, "The Last Letter", "Family", 40, "Read it after I'm gone.", listOf(Color(0xFFFFD60A), Color(0xFFFF9F0A))),
-    Show(7, "Silent Revenge", "Thriller", 70, "They buried the wrong sister.", listOf(Color(0xFF64D2FF), Color(0xFF1C1C3A))),
-    Show(8, "Stolen Hearts", "Comedy", 55, "Technically, I stole it back.", listOf(Color(0xFFFF375F), Color(0xFFFFD60A))),
-    Show(9, "Mirror Lake", "Mystery", 36, "Something looked back.", listOf(Color(0xFF0A84FF), Color(0xFF30D158)))
+internal val Artworks = listOf(
+    Artwork(0, "Aurora", "Landscape", "Northern lights over still water", listOf(Color(0xFF1B1464), Color(0xFF30D158))),
+    Artwork(1, "Lagoon", "Seascape", "Shallow water, bright sand", listOf(Color(0xFF64D2FF), Color(0xFF0A84FF))),
+    Artwork(2, "Dunes", "Desert", "Wind-carved ridges at noon", listOf(Color(0xFFFFB340), Color(0xFFFF6B3D))),
+    Artwork(3, "Coral", "Abstract", "Warm gradients, soft edges", listOf(Color(0xFFFF375F), Color(0xFFFF9F0A))),
+    Artwork(4, "Nebula", "Space", "Dust clouds in violet light", listOf(Color(0xFF5E5CE6), Color(0xFFBF5AF2))),
+    Artwork(5, "Glacier", "Landscape", "Pale ice under a white sky", listOf(Color(0xFFE5F4FF), Color(0xFF64D2FF))),
+    Artwork(6, "Meadow", "Landscape", "Rolling hills in spring", listOf(Color(0xFFC8F560), Color(0xFF30A14E))),
+    Artwork(7, "Ember", "Abstract", "Deep reds fading to black", listOf(Color(0xFF3A0A1A), Color(0xFFFF453A))),
+    Artwork(8, "Tide", "Seascape", "Night water, slow waves", listOf(Color(0xFF0A84FF), Color(0xFF1C1C3A))),
+    Artwork(9, "Dusk", "Sky", "The last light of the day", listOf(Color(0xFFFF9F0A), Color(0xFF5E2A84)))
 )
 
 internal val Accent = Color(0xFF0A84FF)
 internal val TabBarClearance = 96.dp
 
+/** Abstract landscape: sky gradient, a soft sun and three layers of rolling hills. [phase] drifts the layers. */
 @Composable
-internal fun PosterArt(show: Show, modifier: Modifier, phase: () -> Float = { 0f }) {
+internal fun ArtworkCanvas(art: Artwork, modifier: Modifier, phase: () -> Float = { 0f }) {
+    val hills = remember { Path() }
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         val p = phase()
-        drawRect(Brush.linearGradient(show.colors, start = Offset.Zero, end = Offset(w, h)))
-        val light = Offset(w * (0.72f - 0.3f * p), h * (0.26f + 0.08f * p))
-        val lightRadius = size.maxDimension * 0.55f
+        drawRect(Brush.verticalGradient(art.colors))
+        val sun = Offset(w * (0.25f + 0.5f * ((art.seed * 37) % 10) / 10f) + w * 0.06f * p, h * 0.3f)
+        val sunRadius = size.minDimension * 0.6f
         drawCircle(
-            Brush.radialGradient(listOf(Color.White.copy(alpha = 0.55f), Color.Transparent), light, lightRadius),
-            lightRadius,
-            light
+            Brush.radialGradient(listOf(Color.White.copy(alpha = 0.5f), Color.Transparent), sun, sunRadius),
+            sunRadius,
+            sun
         )
-        var x = 0f
-        var i = 0
-        while (x < w) {
-            val bw = w * (0.06f + ((show.seed + i * 7) % 5) * 0.012f)
-            val bh = h * (0.1f + ((show.seed * 3 + i * 11) % 7) * 0.025f)
-            drawRect(Color.Black.copy(alpha = 0.16f), Offset(x, h * 0.74f - bh), Size(bw, bh + h))
-            x += bw + w * 0.012f
-            i++
+        for (layer in 0..2) {
+            val baseY = h * (0.56f + 0.13f * layer)
+            val amp = h * (0.06f - 0.012f * layer)
+            val freq = 1.2f + layer * 0.8f + (art.seed % 3) * 0.4f
+            val shift = art.seed * 1.7f + layer * 2.3f + p * (layer + 1) * 0.6f
+            hills.reset()
+            hills.moveTo(0f, h)
+            val steps = 48
+            for (i in 0..steps) {
+                val x = w * i / steps
+                hills.lineTo(x, baseY + amp * sin(x / w * freq * 2f * PI.toFloat() + shift))
+            }
+            hills.lineTo(w, h)
+            hills.close()
+            drawPath(hills, Color.Black.copy(alpha = 0.16f + 0.1f * layer))
         }
-        val shade = Color.Black.copy(alpha = 0.34f)
-        fun figure(cx: Float, scale: Float) {
-            val r = w * 0.075f * scale
-            val cy = h * 0.52f
-            drawCircle(shade, r, Offset(cx, cy))
-            drawRoundRect(shade, Offset(cx - 1.9f * r, cy + 1.25f * r), Size(3.8f * r, h), CornerRadius(1.9f * r))
-        }
-        figure(w * (0.36f + 0.02f * p), 1f)
-        figure(w * (0.63f - 0.02f * p), 0.88f)
-        drawRect(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f)))
-    }
-}
-
-@Composable
-internal fun Poster(show: Show, modifier: Modifier, titleSize: TextUnit = 15.sp) {
-    Box(modifier.clip(RoundedCornerShape(14.dp))) {
-        PosterArt(show, Modifier.matchParentSize())
-        BasicText(
-            show.title,
-            Modifier.align(Alignment.BottomStart).padding(10.dp),
-            style = TextStyle(Color.White, titleSize, FontWeight.Black, lineHeight = titleSize * 1.05f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 

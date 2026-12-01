@@ -29,7 +29,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.omkardharmesh.liquidsilicon.GlassButton
 import io.github.omkardharmesh.liquidsilicon.GlassShape
 import io.github.omkardharmesh.liquidsilicon.GlassSurface
 import io.github.omkardharmesh.liquidsilicon.GlassText
@@ -59,6 +62,10 @@ internal fun AboutBackground() {
 @Composable
 internal fun BoxScope.AboutOverlay(tiltLight: Boolean, onTiltLightChange: (Boolean) -> Unit) {
     val info = remember { platformSummary() }
+    var showDialog by remember { mutableStateOf(false) }
+    var showSheet by remember { mutableStateOf(false) }
+    if (showDialog) GlassDialogDemo(onDismiss = { showDialog = false })
+    if (showSheet) GlassBottomSheetDemo(onDismiss = { showSheet = false })
     Column(
         Modifier
             .fillMaxSize()
@@ -106,9 +113,19 @@ internal fun BoxScope.AboutOverlay(tiltLight: Boolean, onTiltLightChange: (Boole
         }
         InfoCard("Try this") {
             Bullet("Press and drag the tab bar — the selection lifts into a lens.")
-            Bullet("Shorts → Share: new buttons melt out of the share button.")
-            Bullet("Home: scroll the hero under the Play buttons to see refraction.")
+            Bullet("Media → Share: new buttons melt out of the share button.")
+            Bullet("Home: scroll the showcase and watch the content bend under each glass.")
             Bullet("Lab: change blur, bend, prism and tint live, then drag the lens.")
+        }
+        InfoCard("Overlays") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                GlassButton(onClick = { showDialog = true }, modifier = Modifier.weight(1f).height(48.dp)) {
+                    GlassText("Dialog", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+                }
+                GlassButton(onClick = { showSheet = true }, modifier = Modifier.weight(1f).height(48.dp)) {
+                    GlassText("Bottom sheet", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+                }
+            }
         }
         InfoCard("What's inside") {
             Bullet("Edge refraction with chromatic dispersion")

@@ -10,7 +10,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -70,38 +69,38 @@ private val ActionSize = 52.dp
 private val LabelHeight = 22.dp
 
 @Composable
-internal fun ShortsBackground(pager: PagerState) {
+internal fun MediaBackground(pager: PagerState) {
     VerticalPager(
         state = pager,
         modifier = Modifier.fillMaxSize().background(Color.Black)
     ) { page ->
-        ShortsScene(Shows[page])
+        MediaScene(Artworks[page])
     }
 }
 
 @Composable
-private fun ShortsScene(show: Show) {
+private fun MediaScene(art: Artwork) {
     val phase = rememberScenePhase(6000)
     Box(Modifier.fillMaxSize()) {
-        PosterArt(show, Modifier.fillMaxSize(), phase = { phase.value })
+        ArtworkCanvas(art, Modifier.fillMaxSize(), phase = { phase.value })
         BasicText(
-            "“${show.line}”",
-            Modifier.align(Alignment.Center).offset(y = 90.dp).padding(start = 32.dp, end = 88.dp),
+            art.title.uppercase(),
+            Modifier.align(Alignment.Center).offset(y = 40.dp).padding(start = 24.dp, end = 88.dp),
             style = TextStyle(
                 color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 56.sp,
+                fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center,
-                shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 2f), 10f)
+                shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 2f), 12f)
             )
         )
     }
 }
 
 @Composable
-internal fun BoxScope.ShortsOverlay(pager: PagerState) {
+internal fun BoxScope.MediaOverlay(pager: PagerState) {
     val page = pager.currentPage
-    val show = Shows[page]
+    val art = Artworks[page]
     var feed by rememberSaveable { mutableIntStateOf(0) }
     GlassTabBar(
         selectedIndex = feed,
@@ -114,14 +113,14 @@ internal fun BoxScope.ShortsOverlay(pager: PagerState) {
             .width(220.dp),
         height = 44.dp
     ) {
-        listOf("For You", "Following").forEachIndexed { index, label ->
+        listOf("Featured", "Recent").forEachIndexed { index, label ->
             GlassTab(selected = index == feed, onClick = { feed = index }) {
                 GlassText(label, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
             }
         }
     }
-    ShortsActions(
-        show = show,
+    MediaActions(
+        art = art,
         page = page,
         modifier = Modifier
             .align(Alignment.BottomEnd)
@@ -129,7 +128,7 @@ internal fun BoxScope.ShortsOverlay(pager: PagerState) {
             .padding(end = 10.dp, bottom = TabBarClearance + 116.dp)
     )
     CaptionCard(
-        show = show,
+        art = art,
         page = page,
         modifier = Modifier
             .align(Alignment.BottomCenter)
@@ -141,7 +140,7 @@ internal fun BoxScope.ShortsOverlay(pager: PagerState) {
 }
 
 @Composable
-private fun ShortsActions(show: Show, page: Int, modifier: Modifier) {
+private fun MediaActions(art: Artwork, page: Int, modifier: Modifier) {
     val liked = remember { mutableStateMapOf<Int, Boolean>() }
     val saved = remember { mutableStateMapOf<Int, Boolean>() }
     var shareOpen by remember { mutableStateOf(false) }
@@ -153,14 +152,14 @@ private fun ShortsActions(show: Show, page: Int, modifier: Modifier) {
     )
     val isLiked = liked[page] == true
     val isSaved = saved[page] == true
-    val baseLikes = 18_000 + show.seed * 13_700
+    val baseLikes = 1_200 + art.seed * 830
 
     GlassContainer(
         modifier = modifier.size(width = 272.dp, height = ActionStep * 3 + ActionSize + LabelHeight),
         spacing = 18.dp,
         contentAlignment = Alignment.BottomEnd
     ) {
-        val buds = listOf(SampleIcons.Link to "Copy link", SampleIcons.Download to "Save video", SampleIcons.Star to "Rate")
+        val buds = listOf(SampleIcons.Link to "Copy link", SampleIcons.Download to "Download", SampleIcons.Star to "Rate")
         buds.forEachIndexed { index, (icon, label) ->
             val distance = 66.dp * (index + 1)
             Box(
@@ -177,11 +176,14 @@ private fun ShortsActions(show: Show, page: Int, modifier: Modifier) {
                         scaleX = s
                         scaleY = s
                     }
-                    .glass(GlassShape.Circle, interactive = true)
-                    .clickable(interactionSource = null, indication = null, enabled = shareOpen) {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        shareOpen = false
-                    },
+                    .glassButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            shareOpen = false
+                        },
+                        enabled = shareOpen,
+                        shape = GlassShape.Circle
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 GlassIcon(icon, label, Modifier.alpha(progress.coerceIn(0f, 1f)), size = 22.dp)
@@ -197,7 +199,7 @@ private fun ShortsActions(show: Show, page: Int, modifier: Modifier) {
                 liked[page] = !isLiked
             }
         )
-        Action(SampleIcons.Chat, compactCount(baseLikes / 23), slot = 2, onClick = {})
+        Action(SampleIcons.Info, "Info", slot = 2, onClick = {})
         Action(
             icon = SampleIcons.Bookmark,
             label = if (isSaved) "Saved" else "Save",
@@ -229,8 +231,7 @@ private fun GlassContainerScope.Action(
         Modifier
             .offset { IntOffset(-2.dp.roundToPx(), -(slot * ActionStep.roundToPx()) - LabelHeight.roundToPx()) }
             .size(ActionSize)
-            .glass(GlassShape.Circle, interactive = true, tint = tint)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
+            .glassButton(onClick = onClick, shape = GlassShape.Circle, tint = tint),
         contentAlignment = Alignment.Center
     ) {
         GlassIcon(icon, label, size = 24.dp, tint = iconTint)
@@ -256,27 +257,27 @@ private fun GlassContainerScope.Action(
 }
 
 @Composable
-private fun CaptionCard(show: Show, page: Int, modifier: Modifier) {
+private fun CaptionCard(art: Artwork, page: Int, modifier: Modifier) {
     GlassSurface(modifier, shape = GlassShape.RoundedRect(26.dp), contentAlignment = Alignment.TopStart) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
-            GlassText(show.title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            GlassText(art.title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold), maxLines = 1)
             Spacer(Modifier.height(2.dp))
             GlassText(
-                "Episode ${page + 1} of ${show.episodes} · ${show.genre}",
+                "${art.caption} · ${page + 1} of ${Artworks.size}",
                 style = TextStyle(fontSize = 13.sp),
                 color = glassContentColor().copy(alpha = 0.75f),
                 maxLines = 1
             )
             Spacer(Modifier.height(12.dp))
-            EpisodeProgress()
+            SlideshowProgress()
         }
     }
 }
 
 @Composable
-private fun EpisodeProgress() {
+private fun SlideshowProgress() {
     val color = glassContentColor()
-    val transition = rememberInfiniteTransition(label = "episode")
+    val transition = rememberInfiniteTransition(label = "slideshow")
     val progress = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,

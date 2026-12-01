@@ -30,7 +30,7 @@ import io.github.omkardharmesh.liquidsilicon.GlassTabItem
 
 private val Tabs = listOf(
     GlassTabItem("Home", SampleIcons.Home),
-    GlassTabItem("Shorts", SampleIcons.Play),
+    GlassTabItem("Media", SampleIcons.Play),
     GlassTabItem("Lab", SampleIcons.Tune),
     GlassTabItem("About", SampleIcons.Info)
 )
@@ -44,7 +44,7 @@ fun SampleApp(
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     var tiltLight by rememberSaveable { mutableStateOf(true) }
     val homeScroll = rememberScrollState(initialScroll)
-    val pager = rememberPagerState { Shows.size }
+    val pager = rememberPagerState { Artworks.size }
     val lab = remember { LabState() }
     val haptics = LocalHapticFeedback.current
     val lightBackground = tab == 3 || (tab == 2 && lab.pattern != 0)
@@ -57,18 +57,15 @@ fun SampleApp(
         background = {
             when (tab) {
                 0 -> HomeBackground(homeScroll)
-                1 -> ShortsBackground(pager)
+                1 -> MediaBackground(pager)
                 2 -> LabBackground(lab)
                 else -> AboutBackground()
             }
         }
     ) {
         when (tab) {
-            0 -> HomeOverlay(homeScroll, onPlay = { index ->
-                pager.requestScrollToPage(index)
-                tab = 1
-            })
-            1 -> ShortsOverlay(pager)
+            0 -> HomeOverlay(homeScroll)
+            1 -> MediaOverlay(pager)
             2 -> LabOverlay(lab)
             else -> AboutOverlay(tiltLight, onTiltLightChange = { tiltLight = it })
         }
