@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -135,9 +136,9 @@ public class LayerBackdrop internal constructor(
         try {
             source.localPositionOf(coordinates, Offset.Zero)
         } catch (_: IllegalArgumentException) {
-            coordinates.positionInWindow() - source.positionInWindow()
-        } catch (_: IllegalStateException) {
-            coordinates.positionInWindow() - source.positionInWindow()
+            coordinates.positionOnScreen() - source.positionOnScreen()
+        } catch (_: Exception) {
+            coordinates.positionOnScreen() - source.positionOnScreen()
         }
 }
 
