@@ -4,11 +4,20 @@ iOS 26–style Liquid Glass for Compose Multiplatform (Android, iOS, desktop).
 
 ## Install
 
-Not published yet. Once it is:
+Published on Maven Central. In a Compose Multiplatform module (Android + iOS):
 
 ```kotlin
-implementation("io.github.omkardharmesh:liquidsilicon:0.1.0")
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.github.omkardharmesh:liquidsilicon:0.1.0")
+        }
+    }
+}
 ```
+
+Android-only projects can add the same coordinate to `dependencies { }`. Gradle picks the right variant per target
+(Android, `iosArm64`, `iosSimulatorArm64`, desktop JVM). Requires `mavenCentral()` in your repositories.
 
 Everything lives in the `io.github.omkardharmesh.liquidsilicon` package.
 
@@ -127,13 +136,23 @@ keyPassword=...
 
 ## Publishing
 
-Set in `~/.gradle/gradle.properties`:
+Releases go to Maven Central via [gradle-maven-publish-plugin](https://github.com/vanniktech/gradle-maven-publish-plugin).
+Must run on macOS (iOS klibs). Set in `~/.gradle/gradle.properties`:
 
 ```
-liquidsilicon.repoUrl=https://maven.pkg.github.com/<user>/<repo>
-liquidsilicon.repoUser=<github user>
-liquidsilicon.repoToken=<token with write:packages>
+mavenCentralUsername=<Central Portal user-token username>
+mavenCentralPassword=<Central Portal user-token password>
+
+# Sign with local gpg (prompts for the passphrase via pinentry)
+signing.gnupg.keyName=<key id>
 ```
 
-Then `./gradlew :liquidsilicon:publishAllPublicationsToRemoteRepository`. Change `GROUP` / `VERSION_NAME` in
-`gradle.properties` as needed.
+For CI, use `ORG_GRADLE_PROJECT_signingInMemoryKey` (+ `...KeyPassword`) env vars instead of `signing.gnupg.*`.
+
+Bump `VERSION_NAME` in `gradle.properties`, then:
+
+```bash
+./gradlew :liquidsilicon:publishAndReleaseToMavenCentral
+```
+
+Artifacts appear on Maven Central 10–30 minutes after validation. Released versions cannot be deleted or overwritten.

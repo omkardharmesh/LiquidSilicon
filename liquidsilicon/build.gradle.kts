@@ -1,3 +1,4 @@
+import org.gradle.plugins.signing.SigningExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,11 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.jetbrains.compose)
-    `maven-publish`
+    alias(libs.plugins.maven.publish)
 }
-
-group = providers.gradleProperty("GROUP").get()
-version = providers.gradleProperty("VERSION_NAME").get()
 
 kotlin {
     explicitApi()
@@ -54,30 +52,43 @@ kotlin {
     }
 }
 
-publishing {
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name.set("LiquidSilicon")
-            description.set("iOS-style Liquid Glass for Compose Multiplatform")
-            licenses {
-                license {
-                    name.set("The Apache License, Version 2.0")
-                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                }
+// Publishes to Maven Central. The plugin reads coordinates from GROUP / POM_ARTIFACT_ID / VERSION_NAME in
+// gradle.properties; credentials and signing keys live in ~/.gradle/gradle.properties (see README).
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    pom {
+        name.set("LiquidSilicon")
+        description.set("iOS-style Liquid Glass for Compose Multiplatform (Android, iOS, desktop)")
+        inceptionYear.set("2026")
+        url.set("https://github.com/omkardharmesh/LiquidSilicon")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
+        }
+        developers {
+            developer {
+                id.set("omkardharmesh")
+                name.set("omkardharmesh")
+                url.set("https://github.com/omkardharmesh")
+            }
+        }
+        scm {
+            url.set("https://github.com/omkardharmesh/LiquidSilicon")
+            connection.set("scm:git:git://github.com/omkardharmesh/LiquidSilicon.git")
+            developerConnection.set("scm:git:ssh://git@github.com/omkardharmesh/LiquidSilicon.git")
         }
     }
-    repositories {
-        val repoUrl = providers.gradleProperty("liquidsilicon.repoUrl").orNull
-        if (repoUrl != null) {
-            maven {
-                name = "remote"
-                url = uri(repoUrl)
-                credentials {
-                    username = providers.gradleProperty("liquidsilicon.repoUser").orNull
-                    password = providers.gradleProperty("liquidsilicon.repoToken").orNull
-                }
-            }
-        }
+}
+
+// Sign with the local `gpg` binary (gpg-agent / pinentry) when signing.gnupg.keyName is set in
+// ~/.gradle/gradle.properties. Otherwise the plugin's signingInMemoryKey* properties are used (CI).
+if (providers.gradleProperty("signing.gnupg.keyName").isPresent) {
+    plugins.withId("signing") {
+        the<SigningExtension>().useGpgCmd()
     }
 }
