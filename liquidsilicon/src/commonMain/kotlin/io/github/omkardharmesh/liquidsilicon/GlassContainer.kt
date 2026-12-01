@@ -1,5 +1,6 @@
 package io.github.omkardharmesh.liquidsilicon
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +31,7 @@ import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.omkardharmesh.liquidsilicon.internal.GlassRenderer
@@ -46,6 +48,23 @@ public interface GlassContainerScope {
         tint: Color = Color.Unspecified,
         state: GlassState? = null
     ): Modifier
+
+    /** Merging glass that behaves like a button: press animation, click handling and the Button role. */
+    public fun Modifier.glassButton(
+        onClick: () -> Unit,
+        enabled: Boolean = true,
+        shape: GlassShape = GlassShape.Capsule,
+        tint: Color = Color.Unspecified,
+        state: GlassState? = null
+    ): Modifier = this
+        .glass(shape, interactive = enabled, tint = tint, state = state)
+        .clickable(
+            interactionSource = null,
+            indication = null,
+            enabled = enabled,
+            role = Role.Button,
+            onClick = onClick
+        )
 }
 
 @Composable

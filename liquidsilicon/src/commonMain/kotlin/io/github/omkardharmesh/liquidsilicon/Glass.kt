@@ -43,6 +43,27 @@ public fun Modifier.glass(
     backdrop: Backdrop? = null
 ): Modifier = this then GlassElement(backdrop, shape, style, interactive, state, gestures = interactive)
 
+/**
+ * Glass that behaves like a button: press/drag animation, click handling and the Button accessibility role.
+ * For adaptive text on it, pass a [GlassState] and use [GlassState.contentColor].
+ */
+public fun Modifier.glassButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    shape: GlassShape = GlassShape.Capsule,
+    style: GlassStyle = GlassStyle.Regular,
+    state: GlassState? = null,
+    backdrop: Backdrop? = null
+): Modifier = this
+    .glass(shape, style, interactive = enabled, state = state, backdrop = backdrop)
+    .clickable(
+        interactionSource = null,
+        indication = null,
+        enabled = enabled,
+        role = Role.Button,
+        onClick = onClick
+    )
+
 internal fun Modifier.glassWithoutGestures(
     backdrop: Backdrop?,
     shape: GlassShape,
