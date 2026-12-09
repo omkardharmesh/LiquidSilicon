@@ -10,7 +10,7 @@ Published on Maven Central. In a Compose Multiplatform module (Android + iOS):
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.omkardharmesh:liquidsilicon:0.2.0")
+            implementation("io.github.omkardharmesh:liquidsilicon:0.2.1")
         }
     }
 }

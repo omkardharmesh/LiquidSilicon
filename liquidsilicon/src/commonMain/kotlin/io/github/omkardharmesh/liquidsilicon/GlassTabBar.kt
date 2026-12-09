@@ -91,7 +91,8 @@ public fun GlassTabBar(
     style: GlassStyle = GlassStyle.Bar,
     accentColor: Color = Color(0xFF0088FF),
     height: Dp = 64.dp,
-    backdrop: Backdrop? = null
+    backdrop: Backdrop? = null,
+    selectionFill: Color? = null
 ) {
     GlassTabBar(
         selectedIndex = selectedIndex,
@@ -101,7 +102,8 @@ public fun GlassTabBar(
         style = style,
         accentColor = accentColor,
         height = height,
-        backdrop = backdrop
+        backdrop = backdrop,
+        selectionFill = selectionFill
     ) {
         items.forEachIndexed { index, item ->
             GlassTab(selected = index == selectedIndex, onClick = { onTabSelected(index) }) {
@@ -122,6 +124,7 @@ public fun GlassTabBar(
     accentColor: Color = Color(0xFF0088FF),
     height: Dp = 64.dp,
     backdrop: Backdrop? = null,
+    selectionFill: Color? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     require(tabCount > 0) { "tabCount must be positive" }
@@ -222,7 +225,7 @@ public fun GlassTabBar(
                 }
             }
 
-            SelectionPill(motion, pillBackdrop, pillState, barState, tabWidthDp)
+            SelectionPill(motion, pillBackdrop, pillState, barState, tabWidthDp, selectionFill)
         }
     }
 }
@@ -268,10 +271,12 @@ private fun BoxScope.SelectionPill(
     backdrop: Backdrop,
     state: GlassState,
     barState: GlassState,
-    tabWidth: Dp
+    tabWidth: Dp,
+    selectionFill: Color?
 ) {
     val progress = motion.press.coerceIn(0f, 1f)
-    val restFill = if (barState.luminance > 0.5f) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f)
+    val restFill = selectionFill
+        ?: if (barState.luminance > 0.5f) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f)
     val style = remember(progress, restFill) { pillStyle(progress, restFill) }
     Box(
         Modifier
