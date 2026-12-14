@@ -31,4 +31,6 @@ internal expect fun ImageBitmap.readArgbPixels(): IntArray?
 
 internal expect fun cacheBackdropAsTexture(): Boolean
 
+internal expect fun isBackdropCaptureSupported(): Boolean
+
 internal expect fun clipGlassLayers(): Boolean

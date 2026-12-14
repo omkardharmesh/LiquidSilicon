@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toIntSize
 import io.github.omkardharmesh.liquidsilicon.internal.LuminanceMap
 import io.github.omkardharmesh.liquidsilicon.internal.cacheBackdropAsTexture
+import io.github.omkardharmesh.liquidsilicon.internal.isBackdropCaptureSupported
 import io.github.omkardharmesh.liquidsilicon.internal.readArgbPixels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -235,6 +236,10 @@ private class LayerBackdropNode(var backdrop: LayerBackdrop) :
     }
 
     override fun ContentDrawScope.draw() {
+        if (!isBackdropCaptureSupported()) {
+            drawContent()
+            return
+        }
         val layer = backdrop.graphicsLayer
         layer.record(size.toIntSize()) {
             this@draw.drawContent()
@@ -275,6 +280,7 @@ private class LayerBackdropNode(var backdrop: LayerBackdrop) :
     }
 
     private fun startSampling() {
+        if (!isBackdropCaptureSupported()) return
         val target = backdrop
         coroutineScope.launch {
             snapshotFlow { target.luminanceSubscribers > 0 }.collectLatest { active ->

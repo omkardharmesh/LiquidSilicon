@@ -45,4 +45,6 @@ internal actual fun ImageBitmap.readArgbPixels(): IntArray? {
 
 internal actual fun cacheBackdropAsTexture(): Boolean = false
 
+internal actual fun isBackdropCaptureSupported(): Boolean = true
+
 internal actual fun clipGlassLayers(): Boolean = false

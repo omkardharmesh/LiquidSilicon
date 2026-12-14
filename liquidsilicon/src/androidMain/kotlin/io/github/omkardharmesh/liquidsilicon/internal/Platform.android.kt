@@ -55,4 +55,8 @@ internal actual fun ImageBitmap.readArgbPixels(): IntArray? {
 
 internal actual fun cacheBackdropAsTexture(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
+// Below API 29 Compose records layers with GraphicsLayerV23; capturing node content into it crashes in
+// Text draw ("ParagraphLayoutCache could not provide a Paragraph"). Glass is flat there anyway.
+internal actual fun isBackdropCaptureSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+
 internal actual fun clipGlassLayers(): Boolean = true

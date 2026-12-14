@@ -10,7 +10,7 @@ Published on Maven Central. In a Compose Multiplatform module (Android + iOS):
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.omkardharmesh:liquidsilicon:0.2.1")
+            implementation("io.github.omkardharmesh:liquidsilicon:0.2.2")
         }
     }
 }
@@ -112,7 +112,8 @@ device tilt by default; pass `tiltLight = false` to disable).
 |---|---|
 | Android 13+ (API 33), iOS, desktop | Full: refraction, dispersion, blur, specular, shadow, merging |
 | Android 12 (API 31–32) | Blurred + saturated backdrop clipped to shape, gradient rim, no refraction |
-| Android 7–11 (API 24–30) | Translucent adaptive fill + gradient rim |
+| Android 10–11 (API 29–30) | Translucent adaptive fill + gradient rim |
+| Android 7–9 (API 24–28) | Translucent fill + gradient rim; `layerBackdrop` does not capture, so no adaptive tint |
 
 ## Demo app
 
